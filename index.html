@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentCar - Premium Car Rental Service</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#2563EB',
+                        'secondary': '#10B981',
+                        'dark-text': '#1F2937',
+                        'light-bg': '#F9FAFB',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            transition: all 0.3s ease;
+        }
+        
+        .phone-mockup {
+            background: #fff;
+            border: 10px solid #1F2937;
+            border-radius: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            width: 200px;
+            overflow: hidden;
+        }
+        .phone-mockup::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 10px;
+            background: #1F2937;
+            border-bottom-left-radius: 5px;
+            border-bottom-right-radius: 5px;
+            z-index: 10;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #2563EB 0%, #10B981 100%);
+        }
+        
+        .car-image {
+            transition: transform 0.7s ease;
+        }
+        
+        .car-card:hover .car-image {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="font-sans text-dark-text bg-white">
+
+    <!-- Mobile Navigation (Hamburger Menu) -->
+    <header class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo with image -->
+            <a href="#" class="flex items-center text-xl font-bold text-primary">
+                <i class="fas fa-car text-2xl mr-2"></i>
+                <span>RentCars.</span>
+            </a>
+
+            <!-- Mobile Menu Button (Hamburger) -->
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+
+            <!-- Desktop Navigation Links (Hidden on Mobile) -->
+            <nav class="hidden md:flex space-x-8 text-gray-600">
+                <a href="#" class="hover:text-primary font-medium">Home</a>
+                <a href="#" class="hover:text-primary font-medium">Vehicles</a>
+                <a href="#" class="hover:text-primary font-medium">How it Works</a>
+                <a href="#" class="hover:text-primary font-medium">Contact</a>
+                <button id="login-btn-desktop" class="px-4 py-2 bg-primary text-white rounded-xl shadow-md hover:bg-blue-700 hover-lift">Login</button>
+            </nav>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <nav id="mobile-menu" class="hidden md:hidden absolute w-full bg-white shadow-lg border-t border-gray-100">
+            <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-light-bg">Home</a>
+            <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-light-bg">Vehicles</a>
+            <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-light-bg">How it Works</a>
+            <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-light-bg">Contact</a>
+            <button id="login-btn-mobile" class="block w-full text-left px-4 py-3 text-white bg-primary hover:bg-blue-700">Login</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- 1. HERO SECTION -->
+        <section class="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 md:pt-16 md:pb-24 overflow-hidden">
+            <div class="flex flex-col md:flex-row items-center gap-10">
+                <!-- Left Content -->
+                <div class="w-full md:w-1/2 text-center md:text-left animate-fadeInUp">
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-4 text-dark-text">
+                        Find, book and rent a car <span class="text-primary">easily</span>.
+                    </h1>
+                    <p class="text-gray-600 mb-8 text-lg">
+                        We provide you with the best car rental deals for your seamless journey. Pick up and drop off at any location globally.
+                    </p>
+                    
+                    <!-- Search Form -->
+                    <div class="p-3 bg-white shadow-xl rounded-2xl max-w-lg mx-auto md:mx-0 hover-lift">
+                        <input type="text" placeholder="Search for location, date, or car type..." class="w-full p-3 border border-gray-200 rounded-lg focus:ring-primary focus:border-primary">
+                        <button class="mt-4 w-full py-3 bg-primary text-white font-semibold rounded-xl hover:bg-blue-700 shadow-lg transition duration-300 hover-lift">
+                            Search Car
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Image -->
+                <div class="w-full md:w-1/2 mt-8 md:mt-0 relative">
+                    <!-- Car Image with overlay effect -->
+                    <div class="relative rounded-3xl shadow-2xl overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
+                             alt="Blue sports electric sedan car" 
+                             class="w-full h-auto object-cover car-image"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HOW IT WORKS SECTION -->
+        <section class="bg-light-bg py-16">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center mb-12 text-dark-text">Rent with following <span class="text-primary">4 working steps</span></h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Step 1 -->
+                    <div class="flex flex-col items-center text-center p-6 bg-white rounded-3xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition duration-300">
+                        <div class="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-map-marker-alt text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Choose Location</h3>
+                        <p class="text-gray-600">Select your pick-up point and preferred date and time.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flex flex-col items-center text-center p-6 bg-white rounded-3xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition duration-300">
+                        <div class="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-car text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Select a Car</h3>
+                        <p class="text-gray-600">Browse and choose from our wide range of premium vehicles.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flex flex-col items-center text-center p-6 bg-white rounded-3xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition duration-300">
+                        <div class="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-credit-card text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Make Payment</h3>
+                        <p class="text-gray-600">Securely confirm your booking with a quick and easy payment.</p>
+                    </div>
+                    
+                    <!-- Step 4 -->
+                    <div class="flex flex-col items-center text-center p-6 bg-white rounded-3xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition duration-300">
+                        <div class="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-road text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Enjoy The Ride</h3>
+                        <p class="text-gray-600">Pick up your car and start your adventure with peace of mind.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. FEATURED BRANDS SECTION -->
+        <section class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-wrap justify-center md:justify-between items-center gap-6 md:gap-12 opacity-75">
+                <!-- Brand Logos -->
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Honda_logo.svg/2560px-Honda_logo.svg.png" alt="Honda" class="h-8 md:h-10 object-contain filter grayscale hover:grayscale-0 transition-all">
+                <img src="https://upload.wikimedia.org/wikipedia/en/thumb/7/70/Jaguar_2012_logo.svg/2560px-Jaguar_2012_logo.svg.png" alt="Jaguar" class="h-8 md:h-10 object-contain filter grayscale hover:grayscale-0 transition-all">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Volvo_Logo_IRL.jpg/2560px-Volvo_Logo_IRL.jpg" alt="Volvo" class="h-8 md:h-10 object-contain filter grayscale hover:grayscale-0 transition-all">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Audi-Logo_2016.svg/2560px-Audi-Logo_2016.svg.png" alt="Audi" class="h-8 md:h-10 object-contain filter grayscale hover:grayscale-0 transition-all">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Acura_logo.svg/2560px-Acura_logo.svg.png" alt="Acura" class="h-8 md:h-10 object-contain filter grayscale hover:grayscale-0 transition-all hidden sm:block">
+            </div>
+        </section>
+
+        <!-- 4. VALUE PROPOSITION SECTION -->
+        <section class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="flex flex-col md:flex-row items-center gap-10">
+                <!-- Left Image -->
+                <div class="w-full md:w-1/2 relative">
+                    <!-- Car Image with overlay effect -->
+                    <div class="relative rounded-3xl shadow-xl overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1593941707882-a5bba5338e2c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
+                             alt="Silver sports car" 
+                             class="w-full h-auto object-cover car-image"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                    </div>
+                </div>
+
+                <!-- Right Content -->
+                <div class="w-full md:w-1/2 text-center md:text-left mt-8 md:mt-0">
+                    <h2 class="text-3xl font-bold mb-6 text-dark-text">
+                        We offer the best experience with our deals.
+                    </h2>
+                    <ul class="space-y-4 text-left mx-auto md:mx-0 max-w-sm md:max-w-none">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-primary text-xl mr-3 mt-1 flex-shrink-0"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">Flexible Bookings</h3>
+                                <p class="text-gray-600">Modify or cancel your reservation easily with no hidden fees.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-primary text-xl mr-3 mt-1 flex-shrink-0"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">24/7 Roadside Assistance</h3>
+                                <p class="text-gray-600">Help is just a call away, anytime, anywhere in your journey.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-primary text-xl mr-3 mt-1 flex-shrink-0"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">Premium Vehicle Fleet</h3>
+                                <p class="text-gray-600">Choose from brand new, well-maintained luxury and economy cars.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. POPULAR CARS SECTION -->
+        <section class="bg-light-bg py-16">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center mb-12 text-dark-text">Meet popular <span class="text-primary">cars rental deals</span></h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Car Card 1 (Blue) -->
+                    <div class="car-card bg-white p-6 rounded-3xl shadow-lg hover:shadow-xl transition duration-300 border-t-4 border-primary hover-lift">
+                        <div class="overflow-hidden rounded-xl mb-4">
+                            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
+                                 alt="Porsche 911" 
+                                 class="w-full h-48 object-cover car-image"
+                            >
+                        </div>
+                        <h3 class="text-2xl font-bold text-dark-text mb-1">Porsche 911</h3>
+                        <p class="text-gray-500 mb-4">Sport Coupe</p>
+                        <div class="flex justify-between items-center mb-4 border-t pt-4">
+                            <span class="text-3xl font-bold text-primary">$150<span class="text-base font-normal text-gray-500">/day</span></span>
+                            <div class="flex items-center space-x-2 text-gray-600">
+                                <i class="fas fa-cog"></i>
+                                <span>Manual</span>
+                            </div>
+                        </div>
+                        <button class="rent-now-btn w-full py-3 bg-primary text-white font-semibold rounded-xl hover:bg-blue-700 shadow-md hover-lift">Rent Now</button>
+                    </div>
+
+                    <!-- Car Card 2 (Green) -->
+                    <div class="car-card bg-white p-6 rounded-3xl shadow-lg hover:shadow-xl transition duration-300 border-t-4 border-secondary hover-lift">
+                        <div class="overflow-hidden rounded-xl mb-4">
+                            <img src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1471&q=80" 
+                                 alt="Tesla Model X" 
+                                 class="w-full h-48 object-cover car-image"
+                            >
+                        </div>
+                        <h3 class="text-2xl font-bold text-dark-text mb-1">Tesla Model X</h3>
+                        <p class="text-gray-500 mb-4">Electric SUV</p>
+                        <div class="flex justify-between items-center mb-4 border-t pt-4">
+                            <span class="text-3xl font-bold text-secondary">$120<span class="text-base font-normal text-gray-500">/day</span></span>
+                            <div class="flex items-center space-x-2 text-gray-600">
+                                <i class="fas fa-bolt"></i>
+                                <span>Automatic</span>
+                            </div>
+                        </div>
+                        <button class="rent-now-btn w-full py-3 bg-secondary text-white font-semibold rounded-xl hover:bg-green-600 shadow-md hover-lift">Rent Now</button>
+                    </div>
+
+                    <!-- Car Card 3 (Yellow) -->
+                    <div class="car-card bg-white p-6 rounded-3xl shadow-lg hover:shadow-xl transition duration-300 border-t-4 border-yellow-500 hover-lift">
+                        <div class="overflow-hidden rounded-xl mb-4">
+                            <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1374&q=80" 
+                                 alt="Mustang GT" 
+                                 class="w-full h-48 object-cover car-image"
+                            >
+                        </div>
+                        <h3 class="text-2xl font-bold text-dark-text mb-1">Mustang GT</h3>
+                        <p class="text-gray-500 mb-4">Muscle Car</p>
+                        <div class="flex justify-between items-center mb-4 border-t pt-4">
+                            <span class="text-3xl font-bold text-yellow-500">$95<span class="text-base font-normal text-gray-500">/day</span></span>
+                            <div class="flex items-center space-x-2 text-gray-600">
+                                <i class="fas fa-cog"></i>
+                                <span>Manual</span>
+                            </div>
+                        </div>
+                        <button class="rent-now-btn w-full py-3 bg-yellow-500 text-white font-semibold rounded-xl hover:bg-yellow-600 shadow-md hover-lift">Rent Now</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. TESTIMONIALS SECTION -->
+        <section class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-dark-text mb-2">What people say <span class="text-primary">about us?</span></h2>
+                <div class="flex justify-center items-center mt-6 space-x-2">
+                    <span class="text-6xl font-extrabold text-yellow-500">5.0</span>
+                    <div class="flex text-yellow-500">
+                        <!-- 5 Star Icons -->
+                        <i class="fas fa-star text-2xl"></i>
+                        <i class="fas fa-star text-2xl"></i>
+                        <i class="fas fa-star text-2xl"></i>
+                        <i class="fas fa-star text-2xl"></i>
+                        <i class="fas fa-star text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial Card -->
+            <div class="max-w-4xl mx-auto p-6 md:p-10 bg-white rounded-3xl shadow-2xl relative overflow-hidden hover-lift">
+                <blockquote class="text-xl italic text-gray-700 mb-6 relative z-10">
+                    "The process was incredibly smooth and fast. The car was spotless and ready to go. RentCars made my business trip hassle-free. Highly recommend for anyone looking for reliability and great service!"
+                </blockquote>
+                <div class="flex items-center justify-between relative z-10">
+                    <div class="flex items-center">
+                        <!-- User Image -->
+                        <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1374&q=80" alt="User Avatar" class="w-12 h-12 rounded-full mr-4 object-cover">
+                        <div>
+                            <p class="font-semibold text-dark-text">Jessica M.</p>
+                            <p class="text-sm text-gray-500">Frequent Renter</p>
+                        </div>
+                    </div>
+                    <!-- User Image Placeholder 2 (to match the image layout) -->
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Another User Avatar" class="w-12 h-12 rounded-full object-cover hidden sm:block">
+                </div>
+
+                <!-- Abstract background shapes for aesthetics -->
+                <div class="absolute -bottom-10 -right-10 w-48 h-48 bg-primary/5 rounded-full z-0"></div>
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-secondary/5 rounded-full z-0"></div>
+            </div>
+        </section>
+
+        <!-- 7. APP DOWNLOAD CTA SECTION -->
+        <section class="bg-primary/10 py-16">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-10">
+                    
+                    <!-- Left Content & App Store Buttons -->
+                    <div class="w-full md:w-1/2 text-center md:text-left">
+                        <h2 class="text-4xl font-extrabold text-dark-text mb-4">Download Rentcars <span class="text-primary">App for FREE</span></h2>
+                        <p class="text-gray-600 mb-8 text-lg">Manage your bookings, track your ride, and unlock exclusive discounts all from the convenience of your phone.</p>
+                        
+                        <!-- App Store Buttons -->
+                        <div class="flex justify-center md:justify-start space-x-4">
+                            <!-- Apple App Store Button -->
+                            <a href="#" class="p-3 bg-dark-text text-white rounded-xl flex items-center shadow-lg hover:bg-gray-700 hover-lift">
+                                <i class="fab fa-apple text-2xl mr-2"></i>
+                                <div class="text-left">
+                                    <div class="text-xs">Download on the</div>
+                                    <div class="font-bold">App Store</div>
+                                </div>
+                            </a>
+                            <!-- Google Play Button -->
+                            <a href="#" class="p-3 bg-dark-text text-white rounded-xl flex items-center shadow-lg hover:bg-gray-700 hover-lift">
+                                <i class="fab fa-google-play text-xl mr-2"></i>
+                                <div class="text-left">
+                                    <div class="text-xs">Get it on</div>
+                                    <div class="font-bold">Google Play</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Phone Mockup -->
+                    <div class="w-full md:w-1/2 flex justify-center md:justify-end mt-10 md:mt-0">
+                        <div class="phone-mockup hover-lift">
+                            <!-- Image inside the phone screen -->
+                            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1374&q=80" 
+                                 alt="Mobile App Interface" 
+                                 class="w-full h-full object-cover"
+                            >
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark-text text-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 border-b border-gray-700 pb-8 mb-8">
+                <!-- Company Info -->
+                <div class="col-span-2 md:col-span-2">
+                    <h3 class="flex items-center text-2xl font-bold text-primary mb-4">
+                        <i class="fas fa-car mr-2"></i>RentCars.
+                    </h3>
+                    <p class="text-gray-400">The best car rental platform worldwide. Book your dream ride with ease.</p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <!-- Links Column 1 -->
+                <div>
+                    <h4 class="font-semibold text-white mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-primary">About Us</a></li>
+                        <li><a href="#" class="hover:text-primary">Careers</a></li>
+                        <li><a href="#" class="hover:text-primary">Press</a></li>
+                        <li><a href="#" class="hover:text-primary">Blog</a></li>
+                    </ul>
+                </div>
+                <!-- Links Column 2 -->
+                <div>
+                    <h4 class="font-semibold text-white mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-primary">FAQ</a></li>
+                        <li><a href="#" class="hover:text-primary">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-primary">Accessibility</a></li>
+                        <li><a href="#" class="hover:text-primary">Help Center</a></li>
+                    </ul>
+                </div>
+                <!-- Links Column 3 -->
+                <div class="col-span-2 md:col-span-1">
+                    <h4 class="font-semibold text-white mb-4">Legal</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-primary">Terms & Conditions</a></li>
+                        <li><a href="#" class="hover:text-primary">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-primary">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="text-center text-gray-500 text-sm">
+                &copy; 2025 RentCars. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-dark-text">Login to RentCars</h2>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" placeholder="Enter your email" required>
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                        <label for="remember" class="ml-2 block text-sm text-gray-700">Remember me</label>
+                    </div>
+                    <a href="#" class="text-sm text-primary hover:underline">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="w-full py-3 bg-primary text-white font-semibold rounded-xl hover:bg-blue-700 shadow-md hover-lift">Login</button>
+                
+                <div class="text-center text-sm text-gray-600">
+                    Don't have an account? <a href="#" class="text-primary font-medium hover:underline">Sign up</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript for mobile menu toggle
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        menuButton.addEventListener('click', () => {
+            // Toggle the 'hidden' class on the mobile menu
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // JavaScript for login modal
+        const loginModal = document.getElementById('login-modal');
+        const loginBtnDesktop = document.getElementById('login-btn-desktop');
+        const loginBtnMobile = document.getElementById('login-btn-mobile');
+        const closeModal = document.getElementById('close-modal');
+        const loginForm = document.getElementById('login-form');
+
+        // Function to open modal
+        function openModal() {
+            loginModal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        // Function to close modal
+        function closeModalFunc() {
+            loginModal.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        // Event listeners for opening modal
+        loginBtnDesktop.addEventListener('click', openModal);
+        loginBtnMobile.addEventListener('click', openModal);
+
+        // Event listener for closing modal
+        closeModal.addEventListener('click', closeModalFunc);
+
+        // Close modal when clicking outside the modal content
+        loginModal.addEventListener('click', (e) => {
+            if (e.target === loginModal) {
+                closeModalFunc();
+            }
+        });
+
+        // Handle form submission
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Here you would typically send the login data to a server
+            alert('Login functionality would be implemented here!');
+            closeModalFunc();
+        });
+
+        // Add event listeners to "Rent Now" buttons
+        document.querySelectorAll('.rent-now-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                // Redirect to a booking page or open a booking modal
+                alert('Redirecting to booking page or opening booking modal');
+            });
+        });
+    </script>
+
+</body>
+</html>
